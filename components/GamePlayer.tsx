@@ -6,12 +6,12 @@ import { useEffect, useId, useLayoutEffect, useState } from "react";
 import type { Game } from "@/lib/games";
 import { useUser } from "@/lib/session";
 
-const START = { score: 0, level: 1 };
+const POINTS_PER_LEVEL = 2500;
 
 export default function GamePlayer({ game }: { game: Game }) {
   const user = useUser();
   const titleId = useId();
-  const [{ score, level }, setRun] = useState(START);
+  const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -19,22 +19,20 @@ export default function GamePlayer({ game }: { game: Game }) {
   // La sesión solo se conoce en el cliente: hasta que se escriba algo, manda ella.
   const name = initials ?? user?.name ?? "INVITADO";
   const lives = 3;
+  const level = 1 + Math.floor(score / POINTS_PER_LEVEL);
 
   // Puntuación simulada: sube sola hasta pausar o terminar.
   useEffect(() => {
     if (paused || over) return;
     const timer = setInterval(() => {
       const points = Math.floor(10 + Math.random() * 90);
-      setRun((run) => {
-        const next = run.score + points;
-        return { score: next, level: next % 2500 < 100 ? run.level + 1 : run.level };
-      });
+      setScore((current) => current + points);
     }, 220);
     return () => clearInterval(timer);
   }, [paused, over]);
 
   function restart() {
-    setRun(START);
+    setScore(0);
     setPaused(false);
     setOver(false);
     setSaved(false);
@@ -120,8 +118,10 @@ export default function GamePlayer({ game }: { game: Game }) {
             {saved ? (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             ) : (
-              <div className="input-row">
+              <div className="input-row max-[480px]:flex-col">
                 <input
+                  // En columna, flex: 1 aplastaría la altura del campo.
+                  className="max-[480px]:flex-none"
                   value={name}
                   onChange={(e) => setInitials(e.target.value.toUpperCase().slice(0, 10))}
                   placeholder="TUS INICIALES"
