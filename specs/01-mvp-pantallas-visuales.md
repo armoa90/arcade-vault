@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual de Arcade Vault
 
-> **Status:** aprobado
+> **Status:** implementado
 > **Depends on:** Ninguna
 > **Date:** 2026-12-28
 > **Objective:** Llevar a Next.js todas las pantallas de `references/templates/` como MVP visual navegable, con datos ficticios y sin implementar ningún juego.
@@ -109,41 +109,41 @@ Reglas de estilo para todos los pasos:
 
 **Comprobaciones generales**
 
-- [ ] `npm run lint` termina sin errores.
-- [ ] `npm run build` termina sin errores.
-- [ ] Las cinco rutas cargan sin errores ni avisos de hidratación en la consola.
-- [ ] Cada pantalla coincide visualmente con la plantilla a 1280 px y a 390 px de ancho.
+- [x] `npm run lint` termina sin errores.
+- [x] `npm run build` termina sin errores.
+- [x] Las cinco rutas cargan sin errores ni avisos de hidratación en la consola.
+- [x] Cada pantalla coincide visualmente con la plantilla a 1280 px y a 390 px de ancho.
 
 **Navegación**
 
-- [ ] El enlace activo de la barra es "Biblioteca" en `/`, detalle y reproductor, y "Salón de la Fama" en `/hall-of-fame`.
-- [ ] Por debajo de 840 px el botón `≡` abre el menú lateral, y este se cierra al elegir un enlace o pulsar el fondo.
-- [ ] El botón atrás del navegador vuelve a la pantalla anterior.
+- [x] El enlace activo de la barra es "Biblioteca" en `/`, detalle y reproductor, y "Salón de la Fama" en `/hall-of-fame`.
+- [x] Por debajo de 840 px el botón `≡` abre el menú lateral, y este se cierra al elegir un enlace o pulsar el fondo.
+- [x] El botón atrás del navegador vuelve a la pantalla anterior.
 
 **Biblioteca y detalle**
 
-- [ ] Se muestran 8 tarjetas sin filtros.
-- [ ] El filtro PUZZLE deja solo "CAÍDA".
-- [ ] Buscar "zzz" muestra "NO HAY RESULTADOS".
-- [ ] Pulsar una tarjeta o su botón "JUGAR" abre `/games/[id]`.
-- [ ] El detalle muestra 10 filas de clasificación, iguales tras recargar.
-- [ ] `/games/no-existe` y `/games/no-existe/play` muestran el 404 arcade.
+- [x] Se muestran 8 tarjetas sin filtros.
+- [x] El filtro PUZZLE deja solo "CAÍDA".
+- [x] Buscar "zzz" muestra "NO HAY RESULTADOS".
+- [x] Pulsar una tarjeta o su botón "JUGAR" abre `/games/[id]`.
+- [x] El detalle muestra 10 filas de clasificación, iguales tras recargar.
+- [x] `/games/no-existe` y `/games/no-existe/play` muestran el 404 arcade.
 
 **Reproductor**
 
-- [ ] La puntuación sube sola.
-- [ ] "PAUSA" detiene la puntuación y "REANUDAR" la continúa.
-- [ ] "FIN" abre el modal con la puntuación final.
-- [ ] "GUARDAR PUNTUACIÓN" muestra "PUNTUACIÓN GUARDADA" y no escribe en `localStorage`.
-- [ ] "JUGAR DE NUEVO" deja puntuación 0, 3 vidas y nivel 01.
-- [ ] "SALIR" vuelve al detalle del juego.
+- [x] La puntuación sube sola.
+- [x] "PAUSA" detiene la puntuación y "REANUDAR" la continúa.
+- [x] "FIN" abre el modal con la puntuación final.
+- [x] "GUARDAR PUNTUACIÓN" muestra "PUNTUACIÓN GUARDADA" y no escribe en `localStorage`.
+- [x] "JUGAR DE NUEVO" deja puntuación 0, 3 vidas y nivel 01.
+- [x] "SALIR" vuelve al detalle del juego.
 
 **Sesión**
 
-- [ ] Entrar con usuario `px_kai` muestra "PX_KAI" en la barra y en el HUD del reproductor.
-- [ ] La sesión se mantiene tras recargar.
-- [ ] Pulsar el nombre en la barra cierra la sesión.
-- [ ] Sin sesión, el HUD muestra "INVITADO" y el Salón de la Fama no muestra "TU MEJOR MARCA".
+- [x] Entrar con usuario `px_kai` muestra "PX_KAI" en la barra y en el HUD del reproductor.
+- [x] La sesión se mantiene tras recargar.
+- [x] Pulsar el nombre en la barra cierra la sesión.
+- [x] Sin sesión, el HUD muestra "INVITADO" y el Salón de la Fama no muestra "TU MEJOR MARCA".
 
 ## Decisiones
 
@@ -158,6 +158,14 @@ Reglas de estilo para todos los pasos:
 - **Sí:** 404 propio. La plantilla deja la pantalla en blanco con un ID inválido.
 - **No:** añadir un test runner. Se verifica con lint, build y revisión visual.
 - **Sí:** la tarjeta entera es un enlace y "JUGAR" es solo visual. Evita anidar un botón dentro de un enlace.
+
+Añadidas durante la implementación:
+
+- **Sí:** excluir `references/**` del lint. Son plantillas de diseño, no código de la app.
+- **Sí:** el nivel es `1 + floor(puntuación / 2500)`. La regla de la plantilla subía a 02 con los primeros puntos.
+- **Sí:** por debajo de 480 px, el campo y "GUARDAR PUNTUACIÓN" se apilan. En la plantilla el botón se sale del modal.
+- **Sí:** al salir de una pantalla se reinicia su estado en el reproductor, el acceso y el Salón de la Fama, como en la plantilla. La biblioteca conserva la búsqueda y el filtro.
+- **No:** corregir el desborde de unos 6 px del botón `≡` a 390 px. La plantilla mide lo mismo.
 
 ## Riesgos
 
