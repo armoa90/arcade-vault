@@ -1,21 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useState } from "react";
 
 import type { Game } from "@/lib/games";
 import { useUser } from "@/lib/session";
 
+const START = { score: 0, level: 1 };
+
 export default function GamePlayer({ game }: { game: Game }) {
   const user = useUser();
+  const titleId = useId();
+  const [{ score, level }, setRun] = useState(START);
   const [paused, setPaused] = useState(false);
-  const score = 0;
+  const [over, setOver] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [initials, setInitials] = useState<string | null>(null);
+  // La sesión solo se conoce en el cliente: hasta que se escriba algo, manda ella.
+  const name = initials ?? user?.name ?? "INVITADO";
   const lives = 3;
-  const level = 1;
+
+  // Puntuación simulada: sube sola hasta pausar o terminar.
+  useEffect(() => {
+    if (paused || over) return;
+    const timer = setInterval(() => {
+      const points = Math.floor(10 + Math.random() * 90);
+      setRun((run) => {
+        const next = run.score + points;
+        return { score: next, level: next % 2500 < 100 ? run.level + 1 : run.level };
+      });
+    }, 220);
+    return () => clearInterval(timer);
+  }, [paused, over]);
+
+  function restart() {
+    setRun(START);
+    setPaused(false);
+    setOver(false);
+    setSaved(false);
+  }
 
   // Con cacheComponents la pantalla se oculta en lugar de desmontarse: al salir
   // se reinicia para que volver a entrar empiece una partida nueva.
-  useLayoutEffect(() => () => setPaused(false), []);
+  useLayoutEffect(
+    () => () => {
+      restart();
+      setInitials(null);
+    },
+    [],
+  );
 
   return (
     <div className="av-player fade-in">
@@ -23,7 +56,7 @@ export default function GamePlayer({ game }: { game: Game }) {
         <div className="flex flex-wrap gap-6">
           <div className="hud-stat">
             <div className="l">Jugador</div>
-            <div className="v text-ink">{user?.name ?? "INVITADO"}</div>
+            <div className="v text-ink">{name}</div>
           </div>
           <div className="hud-stat">
             <div className="l">Puntuación</div>
@@ -41,6 +74,9 @@ export default function GamePlayer({ game }: { game: Game }) {
         <div className="hud-actions">
           <button type="button" className="btn yellow" onClick={() => setPaused((p) => !p)}>
             {paused ? "REANUDAR" : "PAUSA"}
+          </button>
+          <button type="button" className="btn magenta" onClick={() => setOver(true)}>
+            FIN
           </button>
           <Link href={`/games/${game.id}`} className="btn ghost">
             SALIR
@@ -74,6 +110,40 @@ export default function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      {over && (
+        <div className="modal-bd">
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+            <h2 id={titleId}>FIN DEL JUEGO</h2>
+            <div className="final-label">PUNTUACIÓN FINAL</div>
+            <div className="final">{score.toLocaleString("es-ES")}</div>
+            {saved ? (
+              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            ) : (
+              <div className="input-row">
+                <input
+                  value={name}
+                  onChange={(e) => setInitials(e.target.value.toUpperCase().slice(0, 10))}
+                  placeholder="TUS INICIALES"
+                  aria-label="Tus iniciales"
+                />
+                {/* Solo confirmación visual: las puntuaciones no se guardan. */}
+                <button type="button" className="btn yellow" onClick={() => setSaved(true)}>
+                  GUARDAR PUNTUACIÓN
+                </button>
+              </div>
+            )}
+            <div className="actions">
+              <button type="button" className="btn" onClick={restart}>
+                JUGAR DE NUEVO
+              </button>
+              <Link href="/" className="btn magenta">
+                VOLVER AL VAULT
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
