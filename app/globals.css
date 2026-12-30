@@ -25,7 +25,7 @@
   --bronze: #d97a3a;
   --line: rgba(0, 245, 255, 0.18);
   --line-2: rgba(255, 255, 255, 0.06);
-  --pixel: var(--font-press-start), system-ui, monospace;
+  --pixel: var(--font-press-start-hinted), var(--font-press-start), system-ui, monospace;
   --mono: var(--font-jetbrains), var(--font-courier), "Courier New", monospace;
 }
 
