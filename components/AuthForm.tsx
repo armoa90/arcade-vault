@@ -30,12 +30,12 @@ export default function AuthForm() {
   function submit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     saveUser({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
-    router.push("/");
+    router.push("/games");
   }
 
   function playAsGuest() {
     clearUser();
-    router.push("/");
+    router.push("/games");
   }
 
   return (
