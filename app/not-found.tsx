@@ -8,7 +8,7 @@ export default function NotFound() {
       <p className="mt-4 mb-8 text-ink-dim">
         Esta pantalla no existe en el vault. Elige un juego en la biblioteca.
       </p>
-      <Link href="/" className="btn lg">
+      <Link href="/games" className="btn lg">
         VOLVER AL VAULT
       </Link>
     </div>

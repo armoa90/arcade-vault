@@ -26,9 +26,10 @@ function NavBar({ pathname }: { pathname: string | null }) {
   const close = () => setOpen(false);
 
   // Detalle y reproductor cuentan como parte de la biblioteca.
-  const inLibrary = pathname === "/" || (pathname?.startsWith("/games/") ?? false);
-  const libraryClass = inLibrary ? "active" : "";
+  const homeClass = pathname === "/" ? "active" : "";
+  const libraryClass = pathname === "/games" || pathname?.startsWith("/games/") ? "active" : "";
   const hallClass = pathname === "/hall-of-fame" ? "active" : "";
+  const aboutClass = pathname === "/about" ? "active" : "";
   const authClass = pathname === "/auth" ? "active" : "";
 
   return (
@@ -41,11 +42,17 @@ function NavBar({ pathname }: { pathname: string | null }) {
           </div>
         </Link>
         <div className="links">
-          <Link href="/" className={libraryClass}>
+          <Link href="/" className={homeClass}>
+            Inicio
+          </Link>
+          <Link href="/games" className={libraryClass}>
             Biblioteca
           </Link>
           <Link href="/hall-of-fame" className={hallClass}>
             Salón de la Fama
+          </Link>
+          <Link href="/about" className={aboutClass}>
+            Acerca de
           </Link>
         </div>
         <div className="spacer" />
@@ -77,11 +84,17 @@ function NavBar({ pathname }: { pathname: string | null }) {
       {/* inert: con el menú cerrado sus enlaces no reciben el foco del teclado */}
       <aside className={`av-mobile-panel${open ? " open" : ""}`} inert={!open}>
         <div className="pixel neon-cyan mb-4 text-[11px]">MENÚ</div>
-        <Link href="/" className={libraryClass} onClick={close}>
+        <Link href="/" className={homeClass} onClick={close}>
+          Inicio
+        </Link>
+        <Link href="/games" className={libraryClass} onClick={close}>
           Biblioteca
         </Link>
         <Link href="/hall-of-fame" className={hallClass} onClick={close}>
           Salón de la Fama
+        </Link>
+        <Link href="/about" className={aboutClass} onClick={close}>
+          Acerca de
         </Link>
         <Link href="/auth" className={authClass} onClick={close}>
           {user ? "Cuenta" : "Iniciar Sesión"}
